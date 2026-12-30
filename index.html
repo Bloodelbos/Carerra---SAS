@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Calculadora carrera profesional SAS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Calculadora no oficial del proceso excepcional de encuadre 2027 en la carrera profesional del SAS.">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-title" content="Carrera SAS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
+<style>@font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+#inst{background:#fff;color:#c8102e;border-color:#fff;font-weight:600;margin-top:16px}#ios{margin:16px 0 0;font-size:15px}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1f1,#161414);--panel:light-dark(#fff,#1f2124);--ink:light-dark(#0c0d0e,#f1f2f3);--soft:light-dark(#53575d,#a9adb3);--line:light-dark(#c4c7cc,#3c4046);--mark:light-dark(#c8102e,#f0475f);--top:light-dark(#c8102e,#8c0c20);--bad:light-dark(#a50d26,#ff8c9c);--inv:light-dark(#fff,#0c0d0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:72px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.top{background:var(--top);--ink:#fff;--soft:#ffe3e7;--mark:#fff;color:var(--ink)}
+header{padding-block:20px 1px}
+.brand{display:flex;align-items:center;gap:14px}.brand svg{width:64px;height:64px;flex:none}
+h1{font-size:18px;font-weight:600;margin:0}
+.src{color:var(--soft);font-size:14px;margin:2px 0 0}
+h2{font-size:24px;font-weight:500;line-height:1.15;margin:0 0 16px}
+.read{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:end;justify-content:space-between;padding:32px 0 20px}
+.read>div:first-child{flex:1 1 380px}
+#head{font-size:clamp(34px,5.4vw,60px);font-weight:500;line-height:1.03;letter-spacing:-.025em;margin:0;text-wrap:balance}
+#why{margin:12px 0 0;max-width:62ch}
+.num b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:500;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.num span{color:var(--soft);font-size:14px}
+.scale{position:relative;height:132px;margin:8px 0 28px}
+.tick{position:absolute;bottom:26px;width:1px;height:12px;background:var(--soft)}
+.tick.big{height:46px;width:2px;background:var(--ink);margin-left:-1px}
+.lab{position:absolute;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.lab.y{bottom:0;color:var(--soft)}.lab.n{bottom:76px;font-weight:600;font-size:14px}
+.track{position:absolute;left:0;right:0;bottom:24px;height:2px;background:var(--ink)}
+.fill{position:absolute;left:0;bottom:24px;height:12px;background:var(--mark)}
+.ptr{position:absolute;bottom:24px;height:104px;width:3px;margin-left:-1.5px;background:var(--mark)}
+.fill,.ptr{transition:.25s}@media(prefers-reduced-motion:reduce){.fill,.ptr{transition:none}}
+main{background:var(--panel);padding-block:36px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:40px 56px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+label,.f{display:block;font-size:14px;font-weight:500}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+select,input:not([type=checkbox]){display:block;width:100%;height:44px;margin-top:4px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+#datos>*{margin-bottom:16px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:15px;line-height:1.35}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--mark);margin:0}
+button{min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:4px;background:none;cursor:pointer}
+button.p{background:var(--top);border-color:var(--top);color:#fff}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+[hidden]{display:none!important}
+.hint{font-size:14px;color:var(--soft);margin:-8px 0 16px;max-width:70ch}
+.per{border-top:1px solid var(--line);padding:16px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(max-width:600px){.per>b+.g>label:first-child{grid-column:1/-1}}
+.dur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pn{display:block;font-weight:600;margin-bottom:8px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;margin-top:8px}
+.foot output{font-size:15px}.foot button{border-color:transparent;text-decoration:underline;padding:0 4px}
+.err{color:var(--bad);font-weight:500}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.demo{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin-bottom:28px}
+.sec{padding-block:36px}
+.req{list-style:none;padding:0;margin:0}
+.req li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.req b{font-weight:600}.req .no{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 6px;border-top:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}thead th{border:0;font-size:14px;color:var(--soft)}
+tr.on{background:var(--top);color:#fff}tr.on td{font-weight:600}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px 40px;margin:0}
+dt{font-weight:600}dd{margin:2px 0 0}
+a{color:inherit}button:disabled{opacity:.45;cursor:default}
+.stick{position:fixed;inset:auto 0 0;background:#161414;color:#fff;border-top:3px solid #c8102e;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;font-size:15px;z-index:2}
+.stick b{font-weight:600}
+.legal{font-size:14px;color:var(--soft);padding-bottom:32px;max-width:80ch;margin-block:24px 0}
+</style></head><body>
+<div class="top"><header class="w">
+<div class="brand"><svg viewBox="0 0 64 64" role="img" aria-label="Logo TSE"><rect width="64" height="64" rx="12" fill="#fff"/><text x="32" y="38" text-anchor="middle" textLength="46" lengthAdjust="spacingAndGlyphs" font-family="Geist,system-ui,sans-serif" font-weight="600" font-size="25" fill="#c8102e">TSE</text><rect x="9" y="46" width="46" height="4" fill="#c8102e"/></svg><div><h1>Calculadora de carrera profesional del SAS</h1>
+<p class="src">Proceso excepcional de encuadre 2027. Herramienta no oficial.</p></div></div>
+<button id="inst" hidden>Instalar la app</button>
+<p id="ios" hidden>Para instalarla en el iPhone o iPad, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
+<div class="read" aria-live="polite"><div><p id="head"></p><p id="why"></p></div>
+<div class="num"><b id="money"></b><span id="moneyl"></span></div></div>
+<div class="scale" id="scale" role="img"></div>
+</header></div>
+<main><div class="w">
+<div class="demo" id="demo"><span>Estás viendo un ejemplo inventado.</span><button class="p" id="start">Empezar con mis datos</button></div>
+<div class="cols">
+<section id="datos"><h2>Tu situación</h2>
+<label>Grupo profesional desde el que solicitas<select id="grupo"></select></label>
+<label class="chk" id="vincw"><input type="checkbox" id="vinc">Tengo plaza vinculada con la Universidad</label>
+<label>Nivel de carrera que ya tienes reconocido<select id="nivel"><option value="0">Ninguno</option><option value="1">Nivel I</option><option value="2">Nivel II</option><option value="3">Nivel III</option><option value="4">Nivel IV</option><option value="5">Nivel V</option></select></label>
+<label class="chk" id="opow"><input type="checkbox" id="opo">He superado la fase de oposición de mi categoría y especialidad en uno de los dos últimos procesos selectivos del SAS (resolución definitiva publicada en BOJA)</label>
+<label class="chk" id="extw"><input type="checkbox" id="ext">Accedí al nivel II o III por un proceso extraordinario del Acuerdo de 16 de mayo de 2006, o del de 19 de abril de 2022 si soy del Cuerpo Superior Facultativo o técnico de Prevención de Riesgos Laborales</label>
+<label>Situación administrativa a 30 de abril de 2027<select id="sit"><option value="activo">Servicio activo en el SAS</option><option value="reserva">Otra situación con reserva de plaza en el SAS</option><option value="susp">Suspensión de funciones</option><option value="sin">Sin plaza reservada ni servicio activo</option></select></label>
+</section>
+<section><h2>Tus servicios prestados</h2>
+<p class="hint">Solo en instituciones sanitarias del Sistema Nacional de Salud. Incluye las excedencias por cuidado de familiares, los servicios especiales y las excedencias por violencia de género o terrorista. No incluyas la excedencia voluntaria.</p>
+<div id="pers"></div>
+<div class="bar"><button class="p" id="add">Añadir periodo</button><button id="clear">Vaciar todo</button><button id="undo" hidden>Deshacer</button></div>
+</section></div></div></main>
+<div class="w sec cols">
+<section><h2>Requisitos comprobados</h2><ul class="req" id="req"></ul>
+<div class="bar"><button id="copy">Copiar resumen</button><span id="copied" role="status"></span></div></section>
+<section><h2>Complemento de tu grupo</h2>
+<table><thead><tr><th>Nivel</th><th>Al mes</th><th>Al año (12 pagas)</th></tr></thead><tbody id="tab"></tbody></table>
+<p class="hint" style="margin-top:12px">Euros brutos según las tablas de 2026 del Acuerdo. El importe se actualiza cada año con el presupuesto de la Junta. El nivel reconocido tendrá efectos económicos desde el 1 de enero de 2027.</p></section>
+</div>
+<main><div class="w"><h2>Cómo se calcula</h2><dl>
+<div><dt>Fecha de referencia</dt><dd>30 de abril de 2027, fin del plazo de solicitud, que se abre el 12 de abril. El tiempo posterior no cuenta.</dd></div>
+<div><dt>Misma categoría y especialidad</dt><dd>Cuenta al 100 %.</dd></div>
+<div><dt>Formación sanitaria especializada</dt><dd>Cuenta al 50 %, solo en este proceso.</dd></div>
+<div><dt>Otras categorías</dt><dd>Cuentan según el coeficiente del Anexo I, entre 0,25 y 1, que depende del grupo de origen y del grupo desde el que solicitas.</dd></div>
+<div><dt>Jornada</dt><dd>La jornada parcial cuenta como jornada completa.</dd></div>
+<div><dt>Periodos solapados</dt><dd>No se admiten. La calculadora señala los que coinciden en fechas y no da resultado hasta que se corrigen. En los anotados como duración no puede comprobarlo.</dd></div>
+<div><dt>Conversión</dt><dd>Un año son 365 días y un mes, 30.</dd></div>
+<div><dt>Niveles I y II</dt><dd>5 y 10 años. El II pide además la fase de oposición. Quien ya tiene el nivel I opta al II con esas mismas condiciones.</dd></div>
+<div><dt>Niveles III, IV y V</dt><dd>15, 20 y 25 años, con el nivel inmediatamente anterior ya reconocido. No se exige haber pasado cinco años en él.</dd></div>
+<div><dt>Nivel V excepcional</dt><dd>30 años y haber accedido al II o III por los procesos extraordinarios indicados arriba.</dd></div>
+</dl>
+<p class="legal">Fuentes: <a href="https://www.juntadeandalucia.es/eboja">BOJA</a> n.º 250, de 30 de diciembre de 2026 (convocatoria), y n.º 70, de 14 de abril de 2026 (Acuerdo de 25 de marzo de 2026, disposición transitoria primera y Anexos I a III). El resultado es orientativo: quien reconoce el nivel es el SAS, con los datos registrados en GERHONTE. Tus datos se guardan solo en este navegador.</p>
+</div></main>
+<div class="stick" aria-hidden="true"><b id="s1"></b><span id="s2"></span></div>
+<script id="logic">
+// REGLAS. Para cambiar un criterio, basta con editar estas constantes.
+const CORTE='2027-04-30', DIAS_ANIO=365, DIAS_MES=30;
+const N1_OPTA_A_N2=true;      // quien tiene nivel I puede pedir el II (10 años + oposición)
+const COEF_RESIDENCIA=.5;
+const ANIOS=[0,5,10,15,20,25], ANIOS_V_EXC=30, ROM=['Ninguno','I','II','III','IV','V'];
+const GR=['A1','A2','C1','C2','AP'];
+const COEF={A1:[1,.65,.42,.33,.25],A2:[1,1,.64,.51,.38],C1:[1,1,1,.8,.6],C2:[1,1,1,1,.75],AP:[1,1,1,1,1]};
+const GRUPOS=[
+['lse','Licenciado sanitario especialista','A1',[120.72,312.40,624.89,937.35,1249.77],[103.06,218.64,437.27,655.91,874.54]],
+['ls','Licenciado sanitario','A1',[100.64,260.38,520.75,781.11,1041.48],[85.90,182.21,364.38,546.62,728.81]],
+['ds','Diplomado sanitario','A2',[78.51,203.10,406.18,609.30,812.35],[67.00,142.18,284.22,426.36,568.43]],
+['tss','Técnico superior sanitario','C1',[32.20,83.31,166.62,249.94,333.30]],
+['ts','Técnico sanitario','C2',[20.12,52.07,104.14,156.23,208.33]],
+['lg','Licenciado de gestión y servicios','A1',[100.64,260.38,520.75,781.11,1041.48]],
+['dg','Diplomado de gestión y servicios','A2',[65.42,169.24,338.46,494.16,676.97]],
+['tsg','Técnico superior de gestión y servicios','C1',[32.20,83.31,166.62,249.94,333.30]],
+['tg','Técnico de gestión y servicios','C2',[20.12,52.07,104.14,156.23,208.33]],
+['og','Otro personal de gestión y servicios','AP',[16.10,41.68,83.31,124.99,166.62]]];
+const dia=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m&&+m[1]>=1940?Date.UTC(+m[1],m[2]-1,+m[3])/864e5:null};
+const EPS=1e-6;
+function partes(d){d=Math.max(0,Math.floor(d+EPS));const a=Math.floor(d/DIAS_ANIO),r=d%DIAS_ANIO,m=Math.min(11,Math.floor(r/DIAS_MES));return[a,m,r-m*DIAS_MES]}
+function texto(d){const[a,m,x]=partes(d),o=[];if(a)o.push(a+(a>1?' años':' año'));if(m)o.push(m+(m>1?' meses':' mes'));if(x||!o.length)o.push(x+(x===1?' día':' días'));return o.length>1?o.slice(0,-1).join(', ')+' y '+o.at(-1):o[0]}
+function coef(p,dest){return p.tipo==='misma'?1:p.tipo==='res'?COEF_RESIDENCIA:COEF[dest][GR.indexOf(p.origen)]}
+function computo(ps,dest){
+ const fin=dia(CORTE)+1,iv=[],det=ps.map((p,i)=>{
+  const c=coef(p,dest),r={c,dias:0,brutos:0,err:'',choca:[]};
+  if(p.modo==='dur'){const n=k=>Math.max(0,Math.floor(+p[k]||0));r.brutos=n('a')*DIAS_ANIO+n('m')*DIAS_MES+n('d');r.dias=r.brutos*c;return r}
+  const a=dia(p.ini),b=p.sigue?fin-1:dia(p.fin);
+  if(a===null||b===null)r.err=p.ini||p.fin?'Completa las dos fechas.':'Indica las fechas.';
+  else if(b<a)r.err=p.sigue?'Empieza después del 30 de abril de 2027 y no cuenta.':'La fecha de fin es anterior a la de inicio.';
+  else if(a>=fin)r.err='Empieza después del 30 de abril de 2027 y no cuenta.';
+  else{const e=Math.min(b+1,fin);r.brutos=e-a;iv.push({a,e,c,i})}
+  return r});
+ // No puede haber periodos solapados: se señalan y no se da resultado hasta corregirlos.
+ iv.forEach(v=>{det[v.i].dias=(v.e-v.a)*v.c;det[v.i].choca=iv.filter(o=>o!==v&&o.a<v.e&&o.e>v.a).map(o=>o.i+1)});
+ return{det,solapan:det.some(r=>r.choca.length),total:det.reduce((s,r)=>s+r.dias,0)}}
+function evaluar(S){
+ const g=GRUPOS.find(x=>x[0]===S.grupo)||GRUPOS[0],eur=S.vinc&&g[4]||g[3],{det,total,solapan}=computo(S.pers,g[2]),n=+S.nivel;
+ const llega=y=>total+EPS>=y*DIAS_ANIO, sitOk=S.sit==='activo'||S.sit==='reserva',op=[];
+ const o=(nivel,anios,exc,opo)=>op.push({nivel,anios,exc,opo,okT:llega(anios),okO:!opo||S.opo,falta:Math.max(0,anios*DIAS_ANIO-total)});
+ if(n===0){o(1,5);o(2,10,false,true)}
+ else if(n===1){if(N1_OPTA_A_N2)o(2,10,false,true)}
+ else if(n<5)o(n+1,ANIOS[n+1]);
+ if((n===2||n===3)&&S.ext)o(5,ANIOS_V_EXC,true);
+ op.forEach(x=>x.ok=sitOk&&x.okT&&x.okO);
+ const mejor=!solapan&&op.filter(x=>x.ok).at(-1)||null;
+ return{solapan,g,eur,det,total,n,sitOk,op,mejor}}
+</script>
+<script>{
+const $=i=>document.getElementById(i),KEY='carrera-sas-1';
+const eu=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';
+const nuevo=()=>({tipo:'misma',origen:'C2',modo:'fechas',ini:'',fin:'',sigue:false,a:'',m:'',d:''});
+const vacio=()=>({demo:false,grupo:S?.grupo||'ds',vinc:false,nivel:'0',opo:false,ext:false,sit:'activo',pers:[nuevo()]});
+const ejemplo=()=>({demo:true,grupo:'ds',vinc:false,nivel:'2',opo:false,ext:false,sit:'activo',pers:[
+ {...nuevo(),ini:'2012-06-01',sigue:true},{...nuevo(),tipo:'res',ini:'2010-05-20',fin:'2012-05-19'},{...nuevo(),tipo:'otra',origen:'C2',modo:'dur',a:'3',m:'4',d:'10'}]});
+let S=null,prev=null,R;
+const campos=['grupo','vinc','nivel','opo','ext','sit'];
+$('grupo').innerHTML=GRUPOS.map(g=>`<option value="${g[0]}">${g[1]} (${g[2]==='AP'?'agrupación profesional':g[2]})</option>`).join('');
+const sel=(i,k,v,ops)=>`<select id="p${i}-${k}" data-i="${i}" data-k="${k}">${ops.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const inp=(i,k,v,t,x='')=>`<input id="p${i}-${k}" data-i="${i}" data-k="${k}" type="${t}" value="${esc(v)}" ${x}>`;
+function filas(){$('pers').innerHTML=S.pers.map((p,i)=>`<div class="per" role="group" aria-label="Periodo ${i+1}"><b class="pn">Periodo ${i+1}</b><div class="g">
+<label>Tipo de servicio${sel(i,'tipo',p.tipo,[['misma','Misma categoría y especialidad'],['otra','Otra categoría'],['res','Formación especializada (residencia)']])}</label>
+${p.tipo==='otra'?`<label>Grupo de esa categoría${sel(i,'origen',p.origen,GR.map(g=>[g,g==='AP'?'Agrupación profesional':g]))}</label>`:''}
+<label>Lo anoto por${sel(i,'modo',p.modo,[['fechas','Fechas'],['dur','Duración total']])}</label></div>
+${p.modo==='dur'?`<div class="dur" style="margin-top:12px">${[['a','Años'],['m','Meses'],['d','Días']].map(([k,l])=>`<label>${l}${inp(i,k,p[k],'number','min="0" inputmode="numeric" placeholder="0"')}</label>`).join('')}</div>`
+:`<div class="g" style="margin-top:12px"><label>Desde${inp(i,'ini',p.ini,'date','min="1940-01-01"')}</label>${p.sigue?'':`<label>Hasta (incluido)${inp(i,'fin',p.fin,'date','min="1940-01-01"')}</label>`}
+<label class="chk" style="align-self:end"><input type="checkbox" id="p${i}-sigue" data-i="${i}" data-k="sigue"${p.sigue?' checked':''}>Seguiré hasta el 30/04/2027</label></div>`}
+<div class="foot"><output id="o${i}"></output><button data-del="${i}" aria-label="Quitar periodo ${i+1}">Quitar</button></div></div>`).join('')||'<p>No hay periodos. Añade el primero.</p>'}
+function escala(){const max=Math.max(32,Math.ceil(R.total/DIAS_ANIO)+2),pc=y=>y/max*100,exc=R.op.some(x=>x.exc),y=R.solapan?0:R.total/DIAS_ANIO;let h='<div class="track"></div>';
+ for(let i=0;i<=max;i++)h+=`<i class="tick${(i%5===0&&i>0&&i<=25)||(i===30&&exc)?' big':''}" style="left:${pc(i)}%"></i>`;
+ for(let k=1;k<6;k++)h+=`<span class="lab n" style="left:${pc(ANIOS[k])}%">${ROM[k]}</span>`;
+ if(exc)h+=`<span class="lab n" style="left:${pc(30)}%">V exc.</span>`;
+ for(let i=5;i<=30;i+=5)h+=`<span class="lab y" style="left:${pc(i)}%">${i}</span>`;
+ h+=`<span class="lab y" style="left:0;transform:none">Años</span><div class="fill" style="width:${pc(y)}%"></div><div class="ptr" style="left:${pc(y)}%"></div>`;
+ $('scale').innerHTML=h;$('scale').setAttribute('aria-label',R.solapan?'Escala de años, sin resultado por periodos solapados':`Escala de años: tienes ${texto(R.total)} computables`)}
+const nom=x=>`nivel ${ROM[x.nivel]}`;
+function motivo(){const{n,mejor:b,op,total}=R,t=`Computas ${texto(total)}`;
+ if(S.sit==='susp')return'En suspensión de funciones no se puede participar hasta que se resuelva el procedimiento.';
+ if(!R.sitOk)return'Hay que estar en servicio activo o tener plaza reservada en el SAS a 30 de abril de 2027.';
+ if(n===5)return t+'. Por encima del nivel V no hay más niveles.';
+ const f=x=>[x.falta>0&&!x.okT?`te faltan ${texto(Math.ceil(x.falta-EPS))} computables`:'',x.okO?'':'necesitas haber superado la fase de oposición'].filter(Boolean).join(' y ');
+ if(b){const sup=op.filter(x=>!x.ok&&x.nivel>b.nivel)[0];let s=t+(b.exc?' y accedes por la vía excepcional de 30 años.':`, y el ${nom(b)} pide ${b.anios} años.`);
+  if(sup)s+=` Para el ${nom(sup)}${sup.exc?' por la vía excepcional':''} ${f(sup)}.`;
+  else if(b.nivel<5&&n>=1&&total+EPS>=ANIOS[b.nivel+1]*DIAS_ANIO)s+=' En este proceso solo se sube al nivel siguiente.';
+  if(S.sit==='reserva')s+=' El complemento se cobra al reingresar al servicio activo.';return s}
+ return op.length?`${t}. Para el ${nom(op[0])} ${f(op[0])}.`:t+'.'}
+function pinta(){
+ R=evaluar(S);const{n,mejor:b,eur,g}=R;
+ $('demo').hidden=!S.demo;$('undo').hidden=!prev;
+ $('vincw').hidden=!g[4];$('opow').hidden=n>1;$('extw').hidden=!(n===2||n===3);
+ $('head').textContent=R.solapan?'Hay periodos que se solapan':b?`Puedes solicitar el nivel ${ROM[b.nivel]}`:n===5&&R.sitOk?'Ya tienes el nivel máximo':R.sitOk?'Todavía no puedes solicitar nivel':'No puedes participar en este proceso';
+ $('why').textContent=R.solapan?`Corrige las fechas de los periodos ${R.det.flatMap((d,i)=>d.choca.length?[i+1]:[]).join(', ').replace(/, (\d+)$/,' y $1')} para ver el resultado.`:motivo();
+ const m=b||n?eur[(b?b.nivel:n)-1]:0,dif=b&&n?m-eur[n-1]:0;
+ $('money').textContent=R.solapan?'':m?eu(m)+' al mes':'0 €';
+ $('moneyl').textContent=R.solapan?'':b?(n?`${eu(dif)} más al mes que con el nivel ${ROM[n]}`:'complemento bruto, tabla de 2026'):n?`complemento de tu nivel ${ROM[n]}, tabla de 2026`:'sin complemento de carrera';
+ $('s1').textContent=R.solapan?'Periodos solapados':b?`Nivel ${ROM[b.nivel]}: cumples`:'Sin nivel nuevo';
+ const[a,me]=partes(R.total);$('s2').textContent=R.solapan?'Corrige las fechas':`${a} a. ${me} m. computables`;
+ escala();$('copy').disabled=R.solapan;
+ R.det.forEach((d,i)=>{const o=$('o'+i);if(!o)return;const ch=d.choca;o.className=d.err||ch.length?'err':'';
+  o.textContent=d.err||(ch.length?`Coincide en fechas con ${ch.length>1?'los periodos '+ch.slice(0,-1).join(', ')+' y '+ch.at(-1):'el periodo '+ch[0]}. Corrige las fechas.`:'')||`Cuenta ${texto(d.dias)}`+(d.c<1?` (${texto(d.brutos)} × ${d.c.toLocaleString('es-ES',{minimumFractionDigits:2})})`:'')});
+ const li=R.solapan?[[false,'Periodos sin fechas solapadas']]:[[R.sitOk,'Servicio activo o reserva de plaza en el SAS']];
+ if(!R.solapan)R.op.forEach(x=>{const N=`Nivel ${ROM[x.nivel]}${x.exc?' excepcional':''}: `;li.push([x.okT,N+`${x.anios} años de servicios`+(x.okT?'':`. Faltan ${texto(Math.ceil(x.falta-EPS))}`)]);
+  if(x.opo)li.push([x.okO,N+'fase de oposición superada']);
+  if(x.exc)li.push([true,N+'acceso previo al II o III por proceso extraordinario'])
+  else if(x.nivel>2)li.push([true,N+`nivel ${ROM[n]} ya reconocido`])});
+ $('req').innerHTML=li.map(([k,t])=>`<li><b class="${k?'':'no'}">${k?'Cumples':'No cumples'}</b><span>${t}</span></li>`).join('');
+ $('tab').innerHTML=eur.map((e,i)=>`<tr class="${b&&b.nivel===i+1?'on':''}"><td>${ROM[i+1]}${n===i+1?' (el tuyo)':b&&b.nivel===i+1?' (a solicitar)':''}</td><td>${eu(e)}</td><td>${eu(e*12)}</td></tr>`).join('');
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function todo(){campos.forEach(k=>{const e=$(k);e.type==='checkbox'?e.checked=S[k]:e.value=S[k]});filas();pinta()}
+const guarda=()=>{prev=JSON.stringify(S)};
+campos.forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;pinta()}));
+$('pers').addEventListener('input',e=>{const{i,k}=e.target.dataset;if(!k)return;S.pers[i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if(['tipo','modo','sigue'].includes(k)){filas();$(`p${i}-${k}`).focus()}pinta()});
+$('pers').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;guarda();S.pers.splice(+i,1);filas();pinta();$('undo').focus()});
+$('add').onclick=()=>{S.pers.push(nuevo());filas();pinta();$(`p${S.pers.length-1}-tipo`).focus()};
+$('clear').onclick=$('start').onclick=()=>{guarda();S=vacio();todo();$('grupo').focus()};
+$('undo').onclick=()=>{S=JSON.parse(prev);prev=null;todo()};
+$('copy').onclick=async()=>{const t=[`Carrera profesional SAS, encuadre 2027`,`Grupo: ${R.g[1]} (${R.g[2]})`,`Nivel actual: ${ROM[R.n]}`,`Tiempo computable a 30/04/2027: ${texto(R.total)}`,$('head').textContent+'. '+$('why').textContent,`${$('money').textContent} (${$('moneyl').textContent})`,'Cálculo orientativo, no oficial.'].join('\n');
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Copiado.'}catch{$('copied').textContent='No se ha podido copiar.'}setTimeout(()=>$('copied').textContent='',3000)};
+function start(d){let x=d&&d.pers?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}
+ S=x&&Array.isArray(x.pers)?{...vacio(),...x}:ejemplo();todo()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script><script>{
+const b=document.getElementById('inst'),i=document.getElementById('ios');let ev=null;
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true};
+addEventListener('appinstalled',()=>b.hidden=true);
+if(!app&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))i.hidden=false;
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
