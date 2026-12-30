@@ -59,7 +59,6 @@ button.p{background:var(--top);border-color:var(--top);color:#fff}
 .foot output{font-size:15px}.foot button{border-color:transparent;text-decoration:underline;padding:0 4px}
 .err{color:var(--bad);font-weight:500}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
-.demo{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin-bottom:28px}
 .sec{padding-block:36px}
 .req{list-style:none;padding:0;margin:0}
 .req li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -85,7 +84,6 @@ a{color:inherit}button:disabled{opacity:.45;cursor:default}
 <div class="scale" id="scale" role="img"></div>
 </header></div>
 <main><div class="w">
-<div class="demo" id="demo"><span>Estás viendo un ejemplo inventado.</span><button class="p" id="start">Empezar con mis datos</button></div>
 <div class="cols">
 <section id="datos"><h2>Tu situación</h2>
 <label>Grupo profesional desde el que solicitas<select id="grupo"></select></label>
@@ -151,7 +149,7 @@ function computo(ps,dest){
   const c=coef(p,dest),r={c,dias:0,brutos:0,err:'',choca:[]};
   if(p.modo==='dur'){const n=k=>Math.max(0,Math.floor(+p[k]||0));r.brutos=n('a')*DIAS_ANIO+n('m')*DIAS_MES+n('d');r.dias=r.brutos*c;return r}
   const a=dia(p.ini),b=p.sigue?fin-1:dia(p.fin);
-  if(a===null||b===null)r.err=p.ini||p.fin?'Completa las dos fechas.':'Indica las fechas.';
+  if(a===null||b===null){if(p.ini||p.fin||p.sigue)r.err='Completa las fechas.';else r.vacio=true}
   else if(b<a)r.err=p.sigue?'Empieza después del 30 de abril de 2027 y no cuenta.':'La fecha de fin es anterior a la de inicio.';
   else if(a>=fin)r.err='Empieza después del 30 de abril de 2027 y no cuenta.';
   else{const e=Math.min(b+1,fin);r.brutos=e-a;iv.push({a,e,c,i})}
@@ -168,19 +166,20 @@ function evaluar(S){
  else if(n<5)o(n+1,ANIOS[n+1]);
  if((n===2||n===3)&&S.ext)o(5,ANIOS_V_EXC,true);
  op.forEach(x=>x.ok=sitOk&&x.okT&&x.okO);
- const mejor=!solapan&&op.filter(x=>x.ok).at(-1)||null;
- return{solapan,g,eur,det,total,n,sitOk,op,mejor}}
+ const mejor=!solapan&&!!S.grupo&&op.filter(x=>x.ok).at(-1)||null;
+ return{sinGrupo:!S.grupo,solapan,g,eur,det,total,n,sitOk,op,mejor}}
 </script>
 <script>{
 const $=i=>document.getElementById(i),KEY='carrera-sas-1';
 const eu=n=>n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';
 const nuevo=()=>({tipo:'misma',origen:'C2',modo:'fechas',ini:'',fin:'',sigue:false,a:'',m:'',d:''});
-const vacio=()=>({demo:false,grupo:S?.grupo||'ds',vinc:false,nivel:'0',opo:false,ext:false,sit:'activo',pers:[nuevo()]});
+const vacio=()=>({grupo:'',vinc:false,nivel:'0',opo:false,ext:false,sit:'activo',pers:[nuevo()]});
+// Ejemplo de la primera versión: solo sirve para descartarlo si quedó guardado en el navegador.
 const ejemplo=()=>({demo:true,grupo:'ds',vinc:false,nivel:'2',opo:false,ext:false,sit:'activo',pers:[
  {...nuevo(),ini:'2012-06-01',sigue:true},{...nuevo(),tipo:'res',ini:'2010-05-20',fin:'2012-05-19'},{...nuevo(),tipo:'otra',origen:'C2',modo:'dur',a:'3',m:'4',d:'10'}]});
 let S=null,prev=null,R;
 const campos=['grupo','vinc','nivel','opo','ext','sit'];
-$('grupo').innerHTML=GRUPOS.map(g=>`<option value="${g[0]}">${g[1]} (${g[2]==='AP'?'agrupación profesional':g[2]})</option>`).join('');
+$('grupo').innerHTML='<option value="">Elige tu grupo</option>'+GRUPOS.map(g=>`<option value="${g[0]}">${g[1]} (${g[2]==='AP'?'agrupación profesional':g[2]})</option>`).join('');
 const sel=(i,k,v,ops)=>`<select id="p${i}-${k}" data-i="${i}" data-k="${k}">${ops.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const inp=(i,k,v,t,x='')=>`<input id="p${i}-${k}" data-i="${i}" data-k="${k}" type="${t}" value="${esc(v)}" ${x}>`;
@@ -212,25 +211,25 @@ function motivo(){const{n,mejor:b,op,total}=R,t=`Computas ${texto(total)}`;
  return op.length?`${t}. Para el ${nom(op[0])} ${f(op[0])}.`:t+'.'}
 function pinta(){
  R=evaluar(S);const{n,mejor:b,eur,g}=R;
- $('demo').hidden=!S.demo;$('undo').hidden=!prev;
- $('vincw').hidden=!g[4];$('opow').hidden=n>1;$('extw').hidden=!(n===2||n===3);
- $('head').textContent=R.solapan?'Hay periodos que se solapan':b?`Puedes solicitar el nivel ${ROM[b.nivel]}`:n===5&&R.sitOk?'Ya tienes el nivel máximo':R.sitOk?'Todavía no puedes solicitar nivel':'No puedes participar en este proceso';
- $('why').textContent=R.solapan?`Corrige las fechas de los periodos ${R.det.flatMap((d,i)=>d.choca.length?[i+1]:[]).join(', ').replace(/, (\d+)$/,' y $1')} para ver el resultado.`:motivo();
+ $('undo').hidden=!prev;
+ $('vincw').hidden=R.sinGrupo||!g[4];$('opow').hidden=n>1;$('extw').hidden=!(n===2||n===3);
+ $('head').textContent=R.sinGrupo?'Calcula tu nivel':R.solapan?'Hay periodos que se solapan':b?`Puedes solicitar el nivel ${ROM[b.nivel]}`:n===5&&R.sitOk?'Ya tienes el nivel máximo':R.sitOk?'Todavía no puedes solicitar nivel':'No puedes participar en este proceso';
+ $('why').textContent=R.sinGrupo?'Elige tu grupo profesional, indica tu nivel actual y anota tus servicios prestados.':R.solapan?`Corrige las fechas de los periodos ${R.det.flatMap((d,i)=>d.choca.length?[i+1]:[]).join(', ').replace(/, (\d+)$/,' y $1')} para ver el resultado.`:motivo();
  const m=b||n?eur[(b?b.nivel:n)-1]:0,dif=b&&n?m-eur[n-1]:0;
- $('money').textContent=R.solapan?'':m?eu(m)+' al mes':'0 €';
- $('moneyl').textContent=R.solapan?'':b?(n?`${eu(dif)} más al mes que con el nivel ${ROM[n]}`:'complemento bruto, tabla de 2026'):n?`complemento de tu nivel ${ROM[n]}, tabla de 2026`:'sin complemento de carrera';
- $('s1').textContent=R.solapan?'Periodos solapados':b?`Nivel ${ROM[b.nivel]}: cumples`:'Sin nivel nuevo';
+ $('money').textContent=R.solapan||R.sinGrupo?'':m?eu(m)+' al mes':'0 €';
+ $('moneyl').textContent=R.solapan||R.sinGrupo?'':b?(n?`${eu(dif)} más al mes que con el nivel ${ROM[n]}`:'complemento bruto, tabla de 2026'):n?`complemento de tu nivel ${ROM[n]}, tabla de 2026`:'sin complemento de carrera';
+ $('s1').textContent=R.sinGrupo?'Elige tu grupo':R.solapan?'Periodos solapados':b?`Nivel ${ROM[b.nivel]}: cumples`:'Sin nivel nuevo';
  const[a,me]=partes(R.total);$('s2').textContent=R.solapan?'Corrige las fechas':`${a} a. ${me} m. computables`;
- escala();$('copy').disabled=R.solapan;
+ escala();$('copy').disabled=R.solapan||R.sinGrupo;
  R.det.forEach((d,i)=>{const o=$('o'+i);if(!o)return;const ch=d.choca;o.className=d.err||ch.length?'err':'';
-  o.textContent=d.err||(ch.length?`Coincide en fechas con ${ch.length>1?'los periodos '+ch.slice(0,-1).join(', ')+' y '+ch.at(-1):'el periodo '+ch[0]}. Corrige las fechas.`:'')||`Cuenta ${texto(d.dias)}`+(d.c<1?` (${texto(d.brutos)} × ${d.c.toLocaleString('es-ES',{minimumFractionDigits:2})})`:'')});
+  o.textContent=d.err||(d.vacio?'Indica las fechas.':'')||(ch.length?`Coincide en fechas con ${ch.length>1?'los periodos '+ch.slice(0,-1).join(', ')+' y '+ch.at(-1):'el periodo '+ch[0]}. Corrige las fechas.`:'')||`Cuenta ${texto(d.dias)}`+(d.c<1?` (${texto(d.brutos)} × ${d.c.toLocaleString('es-ES',{minimumFractionDigits:2})})`:'')});
  const li=R.solapan?[[false,'Periodos sin fechas solapadas']]:[[R.sitOk,'Servicio activo o reserva de plaza en el SAS']];
  if(!R.solapan)R.op.forEach(x=>{const N=`Nivel ${ROM[x.nivel]}${x.exc?' excepcional':''}: `;li.push([x.okT,N+`${x.anios} años de servicios`+(x.okT?'':`. Faltan ${texto(Math.ceil(x.falta-EPS))}`)]);
   if(x.opo)li.push([x.okO,N+'fase de oposición superada']);
   if(x.exc)li.push([true,N+'acceso previo al II o III por proceso extraordinario'])
   else if(x.nivel>2)li.push([true,N+`nivel ${ROM[n]} ya reconocido`])});
- $('req').innerHTML=li.map(([k,t])=>`<li><b class="${k?'':'no'}">${k?'Cumples':'No cumples'}</b><span>${t}</span></li>`).join('');
- $('tab').innerHTML=eur.map((e,i)=>`<tr class="${b&&b.nivel===i+1?'on':''}"><td>${ROM[i+1]}${n===i+1?' (el tuyo)':b&&b.nivel===i+1?' (a solicitar)':''}</td><td>${eu(e)}</td><td>${eu(e*12)}</td></tr>`).join('');
+ $('req').innerHTML=R.sinGrupo?'<li style="display:block">Aparecerán cuando elijas tu grupo.</li>':li.map(([k,t])=>`<li><b class="${k?'':'no'}">${k?'Cumples':'No cumples'}</b><span>${t}</span></li>`).join('');
+ $('tab').innerHTML=R.sinGrupo?'<tr><td colspan="3">Los importes aparecerán cuando elijas tu grupo.</td></tr>':eur.map((e,i)=>`<tr class="${b&&b.nivel===i+1?'on':''}"><td>${ROM[i+1]}${n===i+1?' (el tuyo)':b&&b.nivel===i+1?' (a solicitar)':''}</td><td>${eu(e)}</td><td>${eu(e*12)}</td></tr>`).join('');
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function todo(){campos.forEach(k=>{const e=$(k);e.type==='checkbox'?e.checked=S[k]:e.value=S[k]});filas();pinta()}
 const guarda=()=>{prev=JSON.stringify(S)};
@@ -239,12 +238,13 @@ $('pers').addEventListener('input',e=>{const{i,k}=e.target.dataset;if(!k)return;
  if(['tipo','modo','sigue'].includes(k)){filas();$(`p${i}-${k}`).focus()}pinta()});
 $('pers').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;guarda();S.pers.splice(+i,1);filas();pinta();$('undo').focus()});
 $('add').onclick=()=>{S.pers.push(nuevo());filas();pinta();$(`p${S.pers.length-1}-tipo`).focus()};
-$('clear').onclick=$('start').onclick=()=>{guarda();S=vacio();todo();$('grupo').focus()};
+$('clear').onclick=()=>{guarda();S=vacio();todo();$('grupo').focus()};
 $('undo').onclick=()=>{S=JSON.parse(prev);prev=null;todo()};
 $('copy').onclick=async()=>{const t=[`Carrera profesional SAS, encuadre 2027`,`Grupo: ${R.g[1]} (${R.g[2]})`,`Nivel actual: ${ROM[R.n]}`,`Tiempo computable a 30/04/2027: ${texto(R.total)}`,$('head').textContent+'. '+$('why').textContent,`${$('money').textContent} (${$('moneyl').textContent})`,'Cálculo orientativo, no oficial.'].join('\n');
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Copiado.'}catch{$('copied').textContent='No se ha podido copiar.'}setTimeout(()=>$('copied').textContent='',3000)};
 function start(d){let x=d&&d.pers?d:null;if(!x)try{x=JSON.parse(localStorage.getItem(KEY))}catch{}
- S=x&&Array.isArray(x.pers)?{...vacio(),...x}:ejemplo();todo()}
+ if(x?.demo&&JSON.stringify(x)===JSON.stringify(ejemplo()))x=null;
+ S=x&&Array.isArray(x.pers)?{...vacio(),...x}:vacio();delete S.demo;todo()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script><script>{
